@@ -66,7 +66,7 @@ document.addEventListener("keydown", (event) => {
       document.querySelector(".auth-nav").setAttribute("tabindex", "-1");
       document.querySelector(".auth-nav").focus();
     }
-    document.querySelector("#entry-title").focus();
+    document.querySelector("#main-focus").focus();
   }
 
   if (event.key != "Enter" && event.key != " ") return;
@@ -78,6 +78,8 @@ document.addEventListener("keydown", (event) => {
 
   const eventClicked = event.target.closest(".event");
   const dayClicked = event.target.closest(".day");
+
+  event.preventDefault();
 
   if (eventClicked) {
     selectedEvent = eventClicked;
@@ -118,14 +120,23 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
 
 document.body.addEventListener("htmx:afterRequest", (event) => {
   if (event.detail.successful) {
-    if (event.detail.elt.id == "entry-form") {
+    var cur_id = event.detail.elt.id;
+
+    if (cur_id == "entry-form") {
       form.reset();
       submitPopup.hidden = true;
     }
-    if (event.detail.elt.id == "popup-delete-button") {
+    if (cur_id == "popup-delete-button") {
       popup.hidden = true;
 
       eventParent.focus();
+    }
+
+    if (cur_id == "prev-button") {
+      document.getElementById("prev-button").focus();
+    }
+    if (cur_id == "next-button") {
+      document.getElementById("next-button").focus();
     }
   }
 });
