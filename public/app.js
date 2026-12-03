@@ -79,6 +79,8 @@ document.addEventListener("keydown", (event) => {
   const eventClicked = event.target.closest(".event");
   const dayClicked = event.target.closest(".day");
 
+  event.preventDefault();
+
   if (eventClicked) {
     selectedEvent = eventClicked;
 
