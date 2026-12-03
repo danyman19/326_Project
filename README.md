@@ -43,7 +43,7 @@ For Sprint 3, I decided to store day and month as separate fields in our MongoDB
 
 #### Design Decision Sprint 4: session-based authentication
 
-For Sprint 4, I chose session-based authentication with MongoDB instead of JWTs because sessions are easier to manage and invalidate when users log out. The tradeoff is that sessions require server-side storage, but I think it's worth it for better control and security. I also used bcrypt to hash passwords and assigned roles on the server to prevent users from giving themselves admin access.
+For Sprint 4, I chose session-based authentication with MongoDB instead of JWTs because sessions are easier to manage and invalidate when users log out. With JWTs, a token could still be used to access the calendar after logout until it expires, unless we maintain a list of revoked tokens, which would add extra complexity to our application. The tradeoff is that sessions require server-side storage, but I think it's worth it for better control and security. I also used bcrypt to hash passwords and assigned roles on the server to prevent users from giving themselves admin access.
 
 ### Daniel Qi
 
@@ -269,10 +269,10 @@ We added user authentication and role-based authorization. Users can sign up, lo
 
 **How to verify Authentication:**
 
-* Sign up at `/signup` and log in at `/login`.
-* Log out using the Log out button.
-* Confirm incorrect passwords return `401 Unauthorized` and duplicate signups return `409 Conflict`.
-* Verify that signup always assigns the `member` role, even if an admin role is requested.
+- Sign up at `/signup` and log in at `/login`.
+- Log out using the Log out button.
+- Confirm incorrect passwords return `401 Unauthorized` and duplicate signups return `409 Conflict`.
+- Verify that signup always assigns the `member` role, even if an admin role is requested.
 
 **How to verify Authorization (Event Ownership):**
 
@@ -299,11 +299,11 @@ To test the ownership rule:
 
 We also added Jest service-layer tests using mocked repository functions to verify that:
 
-* Event owners can delete their own events.
-* Non-owners receive a `403 Forbidden` error when attempting to delete another user's event.
-* Admins can delete events belonging to other users.
-* Requests for nonexistent events return `404 Not Found`.
+- Event owners can delete their own events.
+- Non-owners receive a `403 Forbidden` error when attempting to delete another user's event.
+- Admins can delete events belonging to other users.
+- Requests for nonexistent events return `404 Not Found`.
 
 ### System Diagram
 
-![System Diagram Sprint 4](sys_des_sprint_4.jpeg)
+![System Diagram Sprint 4](updated_sprint4_diagram.jpeg)
