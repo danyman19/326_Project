@@ -29,7 +29,7 @@ For my service-layer tests, I followed the Unit 13 approach of mocking the repos
 
 For authorization, I decided to handle resource ownership and admin permissions in the service layer instead of putting all the checks in the routes. The requireLogin middleware makes sure the user is logged in before they can access the events routes. Then, when someone tries to delete an event, the events service checks who owns that event and whether the logged-in user is an admin. This way, the permissions are checked based on the actual event instead of just relying on the route.
 
-Another option would have been to handle all of these checks in the routes or controllers, but I felt that keeping them in the service layer made more sense. It also means that if the service gets used somewhere else later, the authorization checks are still there. One downside is that the service now needs the logged-in user passed into it, and the event has to be retrieved before deciding if it can be deleted. I thought this was a good tradeoff because it keeps the authorization logic in one place and makes it easier to test.
+Another option would have been to handle all of these checks in the routes or controllers, but I felt that keeping them in the service layer made more sense. If we only checked permissions in the routes, a new caller could use the events service directly without going through the route and bypass the authorization check, potentially allowing someone to delete another user's event. By keeping the check in the service layer, the authorization rules apply regardless of where the service is called from. One downside is that the service now needs the logged-in user passed into it, and the event has to be retrieved before deciding if it can be deleted. I thought this was a good tradeoff because it keeps the authorization logic in one place and makes it easier to test.
 
 ### Mai Le
 
@@ -246,6 +246,8 @@ We added Tailwind CSS to improve the calendar's layout, buttons, spacing, and re
 
 - Resize the browser or use Chrome Developer Tools to see how the calendar adapts to smaller screens.
 
+#### Sprint 4 - Accessibility, Authentication, Authorization
+
 #### 5. Accessibility audit / Changes
 
 Initial Audit:
@@ -261,15 +263,46 @@ Changes: Added keyboard control, added missing labels, fixed colors.
 - Inspect forms to verify labels exist
 - Color contrast checker to check colors
 
-#### 6. Authentication
+#### 6. Authentication and Authorization
 
-Added signup, login, logout, bcrypt password hashing, MongoDB sessions, and member/admin roles.
+We added user authentication and role-based authorization. Users can sign up, log in, and log out. Passwords are hashed using bcrypt, and MongoDB sessions keep users logged in. New accounts are assigned the `member` role by default. We also added an `admin` role with additional permissions.
 
-**How to verify:**
+**How to verify Authentication:**
 
-- Sign up, log in, and log out through the browser.
-- Confirm incorrect passwords return 401 and duplicate signups return 409.
-- Verify signup always assigns the member role, even if admin is requested.
+* Sign up at `/signup` and log in at `/login`.
+* Log out using the Log out button.
+* Confirm incorrect passwords return `401 Unauthorized` and duplicate signups return `409 Conflict`.
+* Verify that signup always assigns the `member` role, even if an admin role is requested.
+
+**How to verify Authorization (Event Ownership):**
+
+Our authorization rules are enforced in the service layer. Members can only delete their own events, while admins can delete events belonging to any user.
+
+To test the ownership rule:
+
+1. Sign up for two separate accounts (User A and User B). Both accounts will have the default `member` role.
+2. Log in as User A and create an event on the calendar.
+3. Log out of User A and log in as User B.
+4. Have User B attempt to delete the event created by User A.
+5. The request should return `403 Forbidden` because User B does not own the event.
+6. Log back in as User A and verify that User A can successfully delete their own event.
+7. Log in using an admin account and attempt to delete an event created by User A. The admin should be able to successfully delete it.
+
+**Creating an Admin Account:**
+
+1. Sign up for an account.
+2. Add its email to `ADMIN_EMAILS` in `.env`.
+3. Run `node scripts/makeAdmin.js`.
+4. Log in using the admin account to test admin permissions.
+
+**Authorization Testing:**
+
+We also added Jest service-layer tests using mocked repository functions to verify that:
+
+* Event owners can delete their own events.
+* Non-owners receive a `403 Forbidden` error when attempting to delete another user's event.
+* Admins can delete events belonging to other users.
+* Requests for nonexistent events return `404 Not Found`.
 
 ### System Diagram
 
