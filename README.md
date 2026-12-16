@@ -309,15 +309,15 @@ We also added Jest service-layer tests using mocked repository functions to veri
 - MONGODB_URI: Connection string to connect to MongoDB. Application fails without it.
 - SESSION_SECRET: Secret used to sign session IDs. Application fails without it.
 - PORT: Port used by the server. Application defaults to a port of 3000.
-- NODE_ENV: What mode code is running in. Defaults to undefined, same behavior as 
-- ADMINS: Determines which users get to be an admin. Application runs without any admin users.
+- NODE_ENV: What mode code is running in. Defaults to development.
+- ADMIN_EMAILS: Determines which users get to be an admin. Application runs without any admin users if left empty.
 
 Example .env:
 MONGODB_URI=mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin
 SESSION_SECRET=8c71f4a2e9d063b5b6a18f42c0d97e31a5f8b2e6d4c0917fa3e85b2c6d7094e1
 PORT=3000
 NODE_ENV=development
-ADMINS=?
+ADMIN_EMAILS=admin@gmail.com,...
 
 ### System Diagram
 
