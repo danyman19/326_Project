@@ -10,7 +10,7 @@ import authRouter from "./routes/auth.js";
 import { attachUser } from "./middleware/attachUser.js";
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.set("view engine", "ejs");
 app.set("views", "views");

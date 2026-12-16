@@ -22,6 +22,7 @@
   "homepage": "https://github.com/danyman19/326_Project#readme",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "chrono-node": "^2.10.3",
     "connect-mongo": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^18.0.10",

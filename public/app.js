@@ -159,3 +159,121 @@ popup.addEventListener("click", async (event) => {
     selectedEvent.focus();
   }
 });
+
+//==============================================================
+
+const parseButton = document.getElementById("parse-syllabus");
+const syllabusText = document.getElementById("syllabus-text");
+const syllabusResults = document.getElementById("syllabus-results");
+
+let extractedEvents = [];
+
+parseButton.addEventListener("click", async () => {
+  const text = syllabusText.value.trim();
+
+  if (!text) {
+    alert("Syllabus text cannot be empty");
+    return;
+  }
+
+  parseButton.disabled = true;
+  parseButton.textContent = "Extracting...";
+
+  try {
+    const response = await fetch("/events/parse-syllabus", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error);
+    }
+
+    extractedEvents = data.events;
+    displayEvents(extractedEvents);
+  } catch (error) {
+    alert(error.message);
+  }
+  parseButton.disabled = false;
+  parseButton.textContent = "Extract Events";
+});
+
+function displayEvents(events) {
+  syllabusResults.replaceChildren();
+
+  if (events.length === 0) {
+    syllabusResults.textContent = "No events found.";
+    return;
+  }
+
+  let idx = 0;
+  for (const event of events) {
+    const block = document.createElement("div");
+    block.className = "flex gap-5 items-center border p-3 m-3";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = true;
+    checkbox.dataset.index = idx;
+    checkbox.style.margin = "12px";
+
+    const title = document.createElement("div");
+    title.textContent = event.title;
+    title.style.margin = "12px";
+    const date = document.createElement("div");
+    date.className = "text-sm";
+    date.textContent = `${event.month}/${event.day}/2026`;
+    date.style.margin = "12px";
+
+    block.appendChild(checkbox);
+    block.appendChild(title);
+    block.appendChild(date);
+    syllabusResults.appendChild(block);
+
+    idx++;
+  }
+
+  const importButton = document.createElement("button");
+  importButton.textContent = "Import Selected Events";
+  importButton.addEventListener("click", importEvents);
+  syllabusResults.appendChild(importButton);
+}
+
+async function importEvents() {
+  const checkboxes = syllabusResults.querySelectorAll("input[type='checkbox']");
+  try {
+    let count = 0;
+    for (const checkbox of checkboxes) {
+      if (checkbox.checked) {
+        const idx = checkbox.dataset.index;
+        const event = extractedEvents[idx];
+
+        const response = await fetch("/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            day: event.day,
+            month: event.month,
+            title: event.title,
+            description: event.description,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to import: ${event.title}`);
+        }
+        count++;
+      }
+    }
+
+    alert(`Imported ${count} events!`);
+
+    syllabusResults.replaceChildren();
+    window.location.reload();
+  } catch (error) {
+    alert(error.message);
+  }
+}
