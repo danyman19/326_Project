@@ -92,6 +92,8 @@ To create an admin:
 2. Add its email to `ADMIN_EMAILS` in `.env`.
 3. Run `node scripts/makeAdmin.js`.
 
+Alternatively you can run `npm run seed`, which will seed an admin with email: admin@gmail.com and password: supersecret
+
 ### 4. Start MongoDB
 
 Start MongoDB with:
