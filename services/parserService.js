@@ -14,8 +14,9 @@ export function parseSyllabus(text) {
     const parse = parsed[0];
     const date = parse.start.date();
 
-    const title = line.split(":")[1].trim();
+    let title = line.split(":")[1];
     if (!title) continue;
+    title = title.trim();
 
     events.push({
       day: date.getDate(),
