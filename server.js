@@ -22,6 +22,7 @@ app.use(express.urlencoded({ extended: true }));
 
 const mongoUrl = process.env.MONGODB_URI;
 const sessionSecret = process.env.SESSION_SECRET;
+const nodeENV = process.env.NODE_ENV || "development";
 
 if (!mongoUrl || !sessionSecret) {
   throw new Error("MONGODB_URI and SESSION_SECRET are required");
