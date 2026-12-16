@@ -60,7 +60,7 @@ const validateEvent = ({ day, month, title, description = "" } = {}) => {
 };
 
 // GET request
-export const listEvents = async (month, year) => {
+export const listEvents = async (month, year, user) => {
   const result = validateMonth(month);
   if (!result.ok) {
     return result;
@@ -69,10 +69,14 @@ export const listEvents = async (month, year) => {
   const firstDay = new Date(year, month, 1).getDay();
   const numDays = new Date(year, month + 1, 0).getDate();
 
-  const events = await getAll();
+  let events = await getAll();
+  if (user.role !== "admin") {
+    events = events.filter(event => event.owner?.toString() === user.id);
+  }
+
   const eventDtos = events
-  .map(toEventDto)
-  .filter((event) => event.month === month + 1);
+    .map(toEventDto)
+    .filter((event) => event.month === month + 1);
 
   return Ok({ events: eventDtos, month, year, firstDay, numDays });
 };

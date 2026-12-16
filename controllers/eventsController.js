@@ -10,7 +10,7 @@ export const list = async (req, res) => {
     month = Number(req.query.month);
   }
 
-  const result = await eventsService.listEvents(month, year);
+  const result = await eventsService.listEvents(month, year, req.user);
   if (!result.ok) {
     res.status(result.error.status).json({
       error: result.error.message,
